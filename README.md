@@ -3,12 +3,37 @@
 
 # Nuxt Define
 
+> [!WARNING]
+> This package is deprecated, copy the [snippet](#replacement) below into your module instead.
+
 One utility function for module authors to define compiler constants for all builders supported by Nuxt.
 
 Supported builders:
 * Vite
 * Webpack
 * Rspack
+
+## Replacement
+
+Webpack and Rspack pass themselves to plugins as `compiler.webpack`, so the same can be done with a few lines and `@nuxt/kit`, without adding these builders as dev dependencies.
+
+```ts
+// src/utils.ts
+import { addRspackPlugin, addWebpackPlugin, extendViteConfig } from '@nuxt/kit'
+
+interface Compiler {
+  webpack: { DefinePlugin: new (define: Record<string, string>) => { apply(compiler: Compiler): void } }
+}
+
+export function addDefinePlugin(define: Record<string, string>) {
+  const plugin = { apply: (compiler: Compiler) => new compiler.webpack.DefinePlugin(define).apply(compiler) }
+  addWebpackPlugin(plugin)
+  addRspackPlugin(plugin)
+  extendViteConfig((config) => {
+    config.define = { ...config.define, ...define }
+  })
+}
+```
 
 ## Installation
 
@@ -44,12 +69,6 @@ export function foo() {
 }
 
 ```
-
-## Why?
-
-Nuxt supports multiple builders, and each builder has its own way of defining constants. This module abstracts that complexity and provides a unified API to define compiler constants that work across all supported builders.
-
-An added bonus is that you do not need to explicitly add these builders as dev dependencies, keeping your Github notifications free of renovate PR noise.
 
 ## Sponsors
 
