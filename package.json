@@ -1,6 +1,6 @@
 {
   "name": "nuxt-define",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "One utility function for module authors to define compiler constants for all builders supported by Nuxt.",
   "type": "module",
   "license": "MIT",
