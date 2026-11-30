@@ -1,25 +1,16 @@
-import { addRspackPlugin, addWebpackPlugin, extendViteConfig, useNuxt } from "@nuxt/kit";
+import { addRspackPlugin, addWebpackPlugin, extendViteConfig } from "@nuxt/kit";
+import type { Compiler as RspackCompiler } from "@rspack/core";
+import type { Compiler as WebpackCompiler } from "webpack";
 
+/** @deprecated copy the snippet from the README into your module instead, see https://github.com/BobbieGoede/nuxt-define#replacement */
 export async function addDefinePlugin(define: Record<string, any>): Promise<void> {
-  const nuxt = useNuxt()
-
-  if (nuxt.options.builder === '@nuxt/webpack-builder') {
-    try {
-      const webpack = await import('webpack').then(m => m.default || m)
-      addWebpackPlugin(new webpack.DefinePlugin(define))
-    } catch (e: unknown) {
-      throw new Error(`Failed to import webpack: ${(e as Error).message}`)
-    }
-  }
-
-  if (nuxt.options.builder === '@nuxt/rspack-builder') {
-    try {
-      const { rspack } = await import('@rspack/core')
-      addRspackPlugin(new rspack.DefinePlugin(define))
-    } catch (e: unknown) {
-      throw new Error(`Failed to import rspack: ${(e as Error).message}`)
-    }
-  }
+  // the builder passes its own bundler as `compiler.webpack`, importing it here fails when this package cannot resolve it
+  addWebpackPlugin({
+    apply: (compiler: WebpackCompiler) => new compiler.webpack.DefinePlugin(define).apply(compiler),
+  })
+  addRspackPlugin({
+    apply: (compiler: RspackCompiler) => new compiler.webpack.DefinePlugin(define).apply(compiler),
+  })
 
   extendViteConfig(config => {
     for(const key in define) {
